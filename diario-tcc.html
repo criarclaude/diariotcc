@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diário TCC — Triângulo Cognitivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f3;
+    --bg-tertiary: #eeede9;
+    --text: #1a1a18;
+    --text-secondary: #6b6b68;
+    --text-tertiary: #a0a09c;
+    --border: rgba(0,0,0,0.12);
+    --border-strong: rgba(0,0,0,0.22);
+    --accent: #FF5533;
+    --accent-light: rgba(255,85,51,0.08);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --bg-secondary: #242422;
+      --bg-tertiary: #2e2e2b;
+      --text: #f0efe9;
+      --text-secondary: #a0a09c;
+      --text-tertiary: #6b6b68;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.2);
+      --accent-light: rgba(255,85,51,0.12);
+    }
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-tertiary);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 4rem;
+  }
+
+  header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg { width: 18px; height: 18px; }
+
+  .header-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 1px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+  }
+
+  .tab-nav {
+    display: flex;
+    background: var(--bg);
+    border-radius: var(--radius-xl);
+    padding: 4px;
+    gap: 2px;
+    margin-bottom: 1.5rem;
+    border: 0.5px solid var(--border);
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--text-secondary);
+    border-radius: var(--radius-lg);
+    transition: all .2s;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .card {
+    background: var(--bg);
+    border-radius: var(--radius-xl);
+    border: 0.5px solid var(--border);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 1rem;
+  }
+
+  .triangle-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 0 1rem;
+  }
+
+  .triangle-wrap svg { width: 240px; height: 210px; }
+
+  .form-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 7px;
+    display: block;
+  }
+
+  .form-section { margin-bottom: 1.1rem; }
+
+  textarea {
+    width: 100%;
+    min-height: 72px;
+    resize: vertical;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-strong);
+    background: var(--bg-secondary);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    line-height: 1.6;
+    transition: border-color .2s;
+  }
+
+  textarea:focus { outline: none; border-color: var(--accent); }
+
+  .emotion-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .emotion-btn {
+    padding: 8px 4px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all .15s;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .emotion-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .intensity-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .intensity-wrap label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .intensity-wrap input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 4px;
+    cursor: pointer;
+  }
+
+  .intensity-val {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  .distortion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .distortion-btn {
+    padding: 9px 11px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all .15s;
+    text-align: left;
+    line-height: 1.3;
+  }
+
+  .distortion-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .distortion-desc {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    margin-top: 2px;
+    display: block;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    margin-top: 0.5rem;
+  }
+
+  .save-btn:hover { opacity: .88; }
+  .save-btn:active { transform: scale(.98); }
+
+  .entry-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .entry-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.1rem 1.25rem;
+  }
+
+  .entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .entry-emotion-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 0.5px solid rgba(255,85,51,.25);
+  }
+
+  .entry-date {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color .15s;
+  }
+
+  .del-btn:hover { color: #e24b4a; }
+
+  .entry-row { margin-bottom: 8px; }
+
+  .entry-row-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-tertiary);
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+
+  .entry-row-text { font-size: 13px; color: var(--text); line-height: 1.55; }
+
+  .intensity-bar-bg {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--bg-secondary);
+    overflow: hidden;
+    border: 0.5px solid var(--border);
+  }
+
+  .intensity-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+    transition: width .3s;
+  }
+
+  .intensity-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+  }
+
+  .intensity-bar-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+
+  .tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 0.5px solid var(--border);
+  }
+
+  .reframe-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .reframe-box .entry-row-text {
+    color: var(--text-secondary);
+    font-style: italic;
+    font-size: 12px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .stat-num span { font-size: 14px; color: var(--accent); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 10px;
+    margin-top: 1.25rem;
+  }
+
+  .chart-wrap {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+    margin-bottom: 0;
+  }
+
+  .chart-container { position: relative; width: 100%; }
+
+  @media (max-width: 480px) {
+    .emotion-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .stat-num { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 18 18" fill="none">
+      <polygon points="9,2 16,14 2,14" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>Diário TCC</h1>
+    <p>Triângulo Cognitivo Comportamental</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('registrar', this)">Registrar</button>
+    <button class="tab-btn" onclick="showTab('historico', this)">Histórico</button>
+    <button class="tab-btn" onclick="showTab('graficos', this)">Gráficos</button>
+  </div>
+
+  <!-- TAB REGISTRAR -->
+  <div id="tab-registrar" class="tab-content active">
+
+    <div class="card">
+      <div class="triangle-wrap">
+        <svg viewBox="0 0 240 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="120,18 218,188 22,188" fill="none" stroke="#FF5533" stroke-width="1.5" stroke-dasharray="5 3.5" opacity=".35"/>
+          <g>
+            <circle cx="120" cy="18" r="26" fill="rgba(255,85,51,.08)" stroke="#FF5533" stroke-width="1.5"/>
+            <text x="120" y="12" text-anchor="middle" font-size="9.5" fill="#FF5533" font-family="Inter,sans-serif" font-weight="600" letter-spacing=".04em">PENSAMENTO</text>
+            <text x="120" y="26" text-anchor="middle" font-size="17">🧠</text>
+          </g>
+          <g>
+            <circle cx="22" cy="188" r="26" fill="rgba(255,85,51,.08)" stroke="#FF5533" stroke-width="1.5"/>
+            <text x="22" y="182" text-anchor="middle" font-size="9.5" fill="#FF5533" font-family="Inter,sans-serif" font-weight="600" letter-spacing=".04em">EMOÇÃO</text>
+            <text x="22" y="196" text-anchor="middle" font-size="17">❤️</text>
+          </g>
+          <g>
+            <circle cx="218" cy="188" r="26" fill="rgba(255,85,51,.08)" stroke="#FF5533" stroke-width="1.5"/>
+            <text x="218" y="179" text-anchor="middle" font-size="9" fill="#FF5533" font-family="Inter,sans-serif" font-weight="600" letter-spacing=".03em">COMPORTA-</text>
+            <text x="218" y="190" text-anchor="middle" font-size="9" fill="#FF5533" font-family="Inter,sans-serif" font-weight="600" letter-spacing=".03em">MENTO</text>
+            <text x="218" y="202" text-anchor="middle" font-size="14">⚡</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧠 Pensamento automático</div>
+      <div class="form-section">
+        <label class="form-label">O que passou pela sua cabeça nesse momento?</label>
+        <textarea id="inp-pensamento" placeholder="Ex: Eu não sou bom o suficiente. Vou decepcionar todo mundo."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Distorção cognitiva (opcional — selecione todas que se aplicam)</label>
+        <div class="distortion-grid">
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Catastrofização')">
+            Catastrofização
+            <span class="distortion-desc">Imaginar o pior cenário</span>
+          </button>
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Leitura mental')">
+            Leitura mental
+            <span class="distortion-desc">Adivinhar o pensamento alheio</span>
+          </button>
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Tudo ou nada')">
+            Tudo ou nada
+            <span class="distortion-desc">Sem meio-termo</span>
+          </button>
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Filtro mental')">
+            Filtro mental
+            <span class="distortion-desc">Focar só no negativo</span>
+          </button>
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Personalização')">
+            Personalização
+            <span class="distortion-desc">Culpar-se por tudo</span>
+          </button>
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Deverias')">
+            "Deverias"
+            <span class="distortion-desc">Regras rígidas internas</span>
+          </button>
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Hipergeneralização')">
+            Hipergeneraliz.
+            <span class="distortion-desc">Um fato vira regra geral</span>
+          </button>
+          <button class="distortion-btn" onclick="toggleDistortion(this,'Minimização')">
+            Minimização
+            <span class="distortion-desc">Desvalorizar o positivo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">❤️ Emoção</div>
+      <div class="form-section">
+        <label class="form-label">Qual a emoção principal?</label>
+        <div class="emotion-grid" id="emotion-grid">
+          <button class="emotion-btn" onclick="selectEmotion(this,'Ansiedade')">Ansiedade<br>😰</button>
+          <button class="emotion-btn" onclick="selectEmotion(this,'Tristeza')">Tristeza<br>😔</button>
+          <button class="emotion-btn" onclick="selectEmotion(this,'Raiva')">Raiva<br>😠</button>
+          <button class="emotion-btn" onclick="selectEmotion(this,'Medo')">Medo<br>😨</button>
+          <button class="emotion-btn" onclick="selectEmotion(this,'Frustração')">Frustração<br>😤</button>
+          <button class="emotion-btn" onclick="selectEmotion(this,'Vergonha')">Vergonha<br>😳</button>
+          <button class="emotion-btn" onclick="selectEmotion(this,'Culpa')">Culpa<br>😞</button>
+          <button class="emotion-btn" onclick="selectEmotion(this,'Alegria')">Alegria<br>😊</button>
+        </div>
+        <div class="intensity-wrap">
+          <label>Intensidade</label>
+          <input type="range" min="1" max="10" value="5" step="1" id="inp-intensity"
+            oninput="document.getElementById('intensity-val').textContent=this.value">
+          <span class="intensity-val" id="intensity-val">5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚡ Comportamento & Reestruturação</div>
+
+      <div class="form-section">
+        <label class="form-label">O que você fez, disse ou quis fazer?</label>
+        <textarea id="inp-comportamento" placeholder="Ex: Me isolei, não quis conversar com ninguém no treino."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label" style="color: var(--accent)">✏️ Pensamento alternativo (reestruturação cognitiva)</label>
+        <textarea id="inp-reframe" placeholder="Como você poderia enxergar essa situação de forma mais equilibrada? Quais evidências contradizem esse pensamento?"></textarea>
+      </div>
+
+      <div class="form-section" style="margin-bottom:0">
+        <label class="form-label">📍 Situação / contexto</label>
+        <textarea id="inp-contexto" placeholder="Onde você estava? O que aconteceu antes?" style="min-height: 52px;"></textarea>
+      </div>
+    </div>
+
+    <button class="save-btn" id="save-btn" onclick="saveEntry()">Salvar registro</button>
+  </div>
+
+  <!-- TAB HISTORICO -->
+  <div id="tab-historico" class="tab-content">
+    <div id="historico-list" class="entry-list"></div>
+  </div>
+
+  <!-- TAB GRAFICOS -->
+  <div id="tab-graficos" class="tab-content">
+    <div id="stats-cards" class="stats-grid"></div>
+
+    <div class="chart-wrap" id="chart-wrap-intensity" style="display:none">
+      <div class="section-title">Intensidade emocional ao longo do tempo</div>
+      <div class="chart-container" style="height:240px">
+        <canvas id="chart-intensity" role="img" aria-label="Linha de intensidade emocional ao longo do tempo"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-wrap" id="chart-wrap-emotions" style="display:none; margin-top:1rem">
+      <div class="section-title">Emoções mais frequentes</div>
+      <div class="chart-container" style="height:200px">
+        <canvas id="chart-emotions" role="img" aria-label="Barras de frequência por emoção"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-wrap" id="chart-wrap-distortions" style="display:none; margin-top:1rem">
+      <div class="section-title">Distorções cognitivas identificadas</div>
+      <div class="chart-container" id="distortions-chart-container" style="height:200px">
+        <canvas id="chart-distortions" role="img" aria-label="Barras horizontais de distorções cognitivas identificadas"></canvas>
+      </div>
+    </div>
+
+    <div id="graficos-empty" class="empty-state" style="display:none">
+      Sem dados ainda.<br>Adicione registros na aba "Registrar".
+    </div>
+  </div>
+
+</div>
+
+<script>
+let selectedEmotion = '';
+let selectedDistortions = [];
+let chartInstances = {};
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'historico') renderHistorico();
+  if (tab === 'graficos') renderGraficos();
+}
+
+function selectEmotion(btn, name) {
+  document.querySelectorAll('.emotion-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedEmotion = name;
+}
+
+function toggleDistortion(btn, name) {
+  if (btn.classList.contains('selected')) {
+    btn.classList.remove('selected');
+    selectedDistortions = selectedDistortions.filter(d => d !== name);
+  } else {
+    btn.classList.add('selected');
+    selectedDistortions.push(name);
+  }
+}
+
+function getEntries() {
+  try { return JSON.parse(localStorage.getItem('tcc_entries') || '[]'); } catch(e) { return []; }
+}
+
+function saveEntries(arr) {
+  try { localStorage.setItem('tcc_entries', JSON.stringify(arr)); } catch(e) {}
+}
+
+function saveEntry() {
+  const pensamento = document.getElementById('inp-pensamento').value.trim();
+  const comportamento = document.getElementById('inp-comportamento').value.trim();
+  const reframe = document.getElementById('inp-reframe').value.trim();
+  const contexto = document.getElementById('inp-contexto').value.trim();
+  const intensity = parseInt(document.getElementById('inp-intensity').value);
+
+  if (!pensamento || !selectedEmotion) {
+    alert('Preencha ao menos o pensamento e selecione uma emoção.');
+    return;
+  }
+
+  const entry = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    pensamento, emotion: selectedEmotion,
+    intensity, distortions: [...selectedDistortions],
+    comportamento, reframe, contexto
+  };
+
+  const entries = getEntries();
+  entries.unshift(entry);
+  saveEntries(entries);
+
+  document.getElementById('inp-pensamento').value = '';
+  document.getElementById('inp-comportamento').value = '';
+  document.getElementById('inp-reframe').value = '';
+  document.getElementById('inp-contexto').value = '';
+  document.getElementById('inp-intensity').value = 5;
+  document.getElementById('intensity-val').textContent = '5';
+  document.querySelectorAll('.emotion-btn,.distortion-btn').forEach(b => b.classList.remove('selected'));
+  selectedEmotion = '';
+  selectedDistortions = [];
+
+  const btn = document.getElementById('save-btn');
+  btn.textContent = 'Salvo ✓';
+  btn.style.background = '#1d9e75';
+  setTimeout(() => { btn.textContent = 'Salvar registro'; btn.style.background = '#FF5533'; }, 2000);
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+function formatDateShort(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' });
+}
+
+function renderHistorico() {
+  const entries = getEntries();
+  const container = document.getElementById('historico-list');
+  if (!entries.length) {
+    container.innerHTML = '<div class="empty-state">Nenhum registro ainda.<br>Comece pela aba "Registrar".</div>';
+    return;
+  }
+  container.innerHTML = entries.map(e => `
+    <div class="entry-card">
+      <div class="entry-header">
+        <div>
+          <span class="entry-emotion-badge">${e.emotion} · ${e.intensity}/10</span>
+          <div class="entry-date">${formatDate(e.date)}</div>
+        </div>
+        <button class="del-btn" onclick="deleteEntry(${e.id})" aria-label="Excluir">×</button>
+      </div>
+      ${e.contexto ? `<div class="entry-row"><div class="entry-row-label">Situação</div><div class="entry-row-text" style="color:var(--text-secondary);font-size:12px">${e.contexto}</div></div>` : ''}
+      <div class="entry-row">
+        <div class="entry-row-label">Pensamento</div>
+        <div class="entry-row-text">${e.pensamento}</div>
+      </div>
+      <div class="intensity-bar-wrap">
+        <div class="intensity-bar-bg"><div class="intensity-bar" style="width:${e.intensity * 10}%"></div></div>
+        <span class="intensity-bar-label">${e.intensity}/10</span>
+      </div>
+      ${e.distortions && e.distortions.length ? `
+        <div class="entry-row" style="margin-top:8px">
+          <div class="entry-row-label">Distorções</div>
+          <div class="tags-wrap">${e.distortions.map(d=>`<span class="tag">${d}</span>`).join('')}</div>
+        </div>` : ''}
+      ${e.comportamento ? `
+        <div class="entry-row" style="margin-top:6px">
+          <div class="entry-row-label">Comportamento</div>
+          <div class="entry-row-text">${e.comportamento}</div>
+        </div>` : ''}
+      ${e.reframe ? `
+        <div class="reframe-box">
+          <div class="entry-row-label">✏️ Pensamento alternativo</div>
+          <div class="entry-row-text">${e.reframe}</div>
+        </div>` : ''}
+    </div>
+  `).join('');
+}
+
+function deleteEntry(id) {
+  if (!confirm('Excluir este registro?')) return;
+  saveEntries(getEntries().filter(e => e.id !== id));
+  renderHistorico();
+}
+
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch(e){} });
+  chartInstances = {};
+}
+
+function renderGraficos() {
+  destroyCharts();
+  const entries = getEntries();
+  const statsEl = document.getElementById('stats-cards');
+  const emptyEl = document.getElementById('graficos-empty');
+
+  if (!entries.length) {
+    statsEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    ['intensity','emotions','distortions'].forEach(k => {
+      document.getElementById('chart-wrap-' + k).style.display = 'none';
+    });
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+
+  const avgInt = (entries.reduce((s,e) => s+e.intensity, 0) / entries.length).toFixed(1);
+  const emotionCount = {};
+  entries.forEach(e => { emotionCount[e.emotion] = (emotionCount[e.emotion]||0)+1; });
+  const withReframe = entries.filter(e => e.reframe && e.reframe.trim()).length;
+  const reframePct = Math.round(withReframe / entries.length * 100);
+
+  statsEl.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-num">${entries.length}</div>
+      <div class="stat-label">registros totais</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${avgInt}</div>
+      <div class="stat-label">intensidade média</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${reframePct}<span>%</span></div>
+      <div class="stat-label">com reestruturação</div>
+    </div>
+  `;
+
+  const sorted = [...entries].reverse();
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const gridColor = isDark ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.06)';
+  const tickColor = isDark ? '#6b6b68' : '#a0a09c';
+
+  document.getElementById('chart-wrap-intensity').style.display = 'block';
+  chartInstances.intensity = new Chart(document.getElementById('chart-intensity'), {
+    type: 'line',
+    data: {
+      labels: sorted.map(e => formatDateShort(e.date)),
+      datasets: [{
+        label: 'Intensidade',
+        data: sorted.map(e => e.intensity),
+        borderColor: '#FF5533',
+        backgroundColor: 'rgba(255,85,51,.08)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#FF5533',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 1.5,
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 10, ticks: { stepSize: 2, color: tickColor }, grid: { color: gridColor } },
+        x: { ticks: { color: tickColor, maxRotation: 40, autoSkip: true, maxTicksLimit: 10 }, grid: { display: false } }
+      }
+    }
+  });
+
+  document.getElementById('chart-wrap-emotions').style.display = 'block';
+  const emotionLabels = Object.keys(emotionCount).sort((a,b) => emotionCount[b]-emotionCount[a]);
+  const emotionColors = ['#FF5533','#e24b4a','#8a4fff','#378add','#1d9e75','#d4537e','#ba7517','#639922'];
+  chartInstances.emotions = new Chart(document.getElementById('chart-emotions'), {
+    type: 'bar',
+    data: {
+      labels: emotionLabels,
+      datasets: [{
+        data: emotionLabels.map(k => emotionCount[k]),
+        backgroundColor: emotionLabels.map((_,i) => emotionColors[i % emotionColors.length] + 'bb'),
+        borderColor: emotionLabels.map((_,i) => emotionColors[i % emotionColors.length]),
+        borderWidth: 1.5,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } },
+        x: { ticks: { color: tickColor }, grid: { display: false } }
+      }
+    }
+  });
+
+  const distCount = {};
+  entries.forEach(e => (e.distortions||[]).forEach(d => { distCount[d] = (distCount[d]||0)+1; }));
+  const distLabels = Object.keys(distCount).sort((a,b) => distCount[b]-distCount[a]);
+
+  document.getElementById('chart-wrap-distortions').style.display = 'block';
+  const distH = Math.max(160, distLabels.length * 38 + 40);
+  document.getElementById('distortions-chart-container').style.height = distH + 'px';
+
+  if (distLabels.length) {
+    chartInstances.distortions = new Chart(document.getElementById('chart-distortions'), {
+      type: 'bar',
+      data: {
+        labels: distLabels,
+        datasets: [{
+          data: distLabels.map(k => distCount[k]),
+          backgroundColor: 'rgba(255,85,51,.15)',
+          borderColor: '#FF5533',
+          borderWidth: 1.5,
+          borderRadius: 5
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } },
+          y: { ticks: { color: tickColor }, grid: { display: false } }
+        }
+      }
+    });
+  } else {
+    document.getElementById('chart-wrap-distortions').style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>
